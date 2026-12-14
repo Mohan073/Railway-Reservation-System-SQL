@@ -1,0 +1,120 @@
+CREATE DATABASE Railway_Reservation;
+USE Railway_Reservation;
+
+-- 1. Train Details
+CREATE TABLE Trains (
+    train_id INT PRIMARY KEY,
+    train_name VARCHAR(100),
+    source VARCHAR(50),
+    destination VARCHAR(50),
+    total_seats INT
+);
+
+-- 2. Passenger Details
+CREATE TABLE Passengers (
+    passenger_id INT PRIMARY KEY,
+    passenger_name VARCHAR(100),
+    age INT,
+    gender VARCHAR(10),
+    phone VARCHAR(15)
+);
+
+-- 3. Ticket Booking
+CREATE TABLE Bookings (
+    booking_id INT PRIMARY KEY,
+    passenger_id INT,
+    train_id INT,
+    journey_date DATE,
+    seat_number INT,
+    booking_status VARCHAR(20),
+    fare DECIMAL(10,2),
+    FOREIGN KEY (passenger_id)
+        REFERENCES Passengers(passenger_id),
+    FOREIGN KEY (train_id)
+        REFERENCES Trains(train_id)
+);
+
+-- 4. Payment Details
+CREATE TABLE Payments (
+    payment_id INT PRIMARY KEY,
+    booking_id INT,
+    payment_amount DECIMAL(10,2),
+    payment_status VARCHAR(20),
+    payment_date DATE,
+    FOREIGN KEY (booking_id)
+        REFERENCES Bookings(booking_id)
+);
+
+-- Insert Train Details
+INSERT INTO Trains VALUES
+(101, 'Chennai Express', 'Chennai', 'Bangalore', 100),
+(102, 'Mumbai Express', 'Chennai', 'Mumbai', 150),
+(103, 'Delhi Express', 'Chennai', 'Delhi', 200),
+(104, 'Coimbatore Express', 'Chennai', 'Coimbatore', 120);
+
+-- Insert Passenger Details
+INSERT INTO Passengers VALUES
+(1, 'Arun', 22, 'Male', '9876543210'),
+(2, 'Priya', 21, 'Female', '9876543211'),
+(3, 'Rahul', 23, 'Male', '9876543212'),
+(4, 'Divya', 22, 'Female', '9876543213');
+
+-- Insert Booking Details
+INSERT INTO Bookings VALUES
+(1001, 1, 101, '2026-12-20', 1, 'Confirmed', 500),
+(1002, 2, 102, '2026-12-21', 2, 'Confirmed', 1200),
+(1003, 3, 103, '2026-12-22', 3, 'Cancelled', 1500),
+(1004, 4, 104, '2026-12-23', 4, 'Confirmed', 600);
+
+-- Insert Payment Details
+INSERT INTO Payments VALUES
+(501, 1001, 500, 'Paid', '2026-12-14'),
+(502, 1002, 1200, 'Paid', '2026-12-14'),
+(503, 1003, 1500, 'Refunded', '2026-12-14'),
+(504, 1004, 600, 'Paid', '2026-12-14');
+
+-- Display All Trains
+SELECT * FROM Trains;
+
+-- Display All Passengers
+SELECT * FROM Passengers;
+
+-- Display Confirmed Bookings
+SELECT * FROM Bookings
+WHERE booking_status = 'Confirmed';
+
+-- Passenger Booking Details
+SELECT
+    p.passenger_name,
+    t.train_name,
+    t.source,
+    t.destination,
+    b.journey_date,
+    b.booking_status
+FROM Bookings b
+JOIN Passengers p
+ON b.passenger_id = p.passenger_id
+JOIN Trains t
+ON b.train_id = t.train_id;
+
+-- Total Revenue from Confirmed Bookings
+SELECT SUM(fare) AS Total_Revenue
+FROM Bookings
+WHERE booking_status = 'Confirmed';
+
+-- Count Passengers in Each Train
+SELECT
+    t.train_name,
+    COUNT(b.booking_id) AS Total_Bookings
+FROM Trains t
+LEFT JOIN Bookings b
+ON t.train_id = b.train_id
+GROUP BY t.train_name;
+
+-- Payment Details
+SELECT * FROM Payments;
+
+-- Cancel a Ticket
+UPDATE Bookings
+SET booking_status = 'Cancelled'
+WHERE booking_id = 1002;
